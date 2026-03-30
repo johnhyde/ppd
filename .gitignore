@@ -1,0 +1,9 @@
+# Build artifacts
+build/
+analyze_wav
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverrides
+._*
