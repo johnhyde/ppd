@@ -65,5 +65,30 @@ $(BUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+WAV_FILE := ../clean-guitar-data/bridge E2B2E3G\#3B3E4 B2 [2026-03-28 224922].wav
+
+plot_amp: $(TARGET)
+	./analyze_wav '$(WAV_FILE)' > out.csv
+	gnuplot -p -e "\
+		set datafile separator ','; \
+		set xlabel 'Sample'; \
+		set ylabel 'Avg Linear Magnitude'; \
+		set title 'FFT Average Linear Magnitude'; \
+		plot 'out.csv' every ::1 using 1:2 with lines title 'Avg' \
+	"
+
+plot_freq: $(TARGET)
+	./analyze_wav '$(WAV_FILE)' > out.csv
+	awk 'BEGIN { FS = "," } \
+		NR == 1 { for (i = 3; i <= NF; i++) { f = $$i + 0; if (f > 0) { freq[i] = f; mc = i } } next } \
+		{ if (NR > 2) printf "\n\n"; print "Freq", "Sample\_" $$1+0; for (i = 3; i <= mc; i++) print freq[i], $$i + 0 }' out.csv > out_freq.dat
+	gnuplot -p -e "\
+		set key autotitle columnheader; \
+		set xlabel 'Frequency (Hz)'; \
+		set ylabel 'Linear Magnitude'; \
+		set title 'FFT Magnitude by Frequency'; \
+		plot for [i=0:*] 'out_freq.dat' index i using 1:2 with lines \
+	"
+
 clean:
 	rm -rf build analyze_wav

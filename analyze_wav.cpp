@@ -48,8 +48,8 @@ int main(int argc, char* argv[]) {
       std::cerr << "No audio" << std::endl;
       continue;
     }
-    std::cout << "File size: " << header.chunkSize + 8 << " bytes for " << argv[ai] << std::endl;
-    std::cout << "bits per sample: " << header.bitsPerSample << std::endl;
+    // std::cout << "File size: " << header.chunkSize + 8 << " bytes for " << argv[ai] << std::endl;
+    // std::cout << "bits per sample: " << header.bitsPerSample << std::endl;
     std::vector<uint8_t> audioData(header.subchunk2Size);
     std::vector<float> samples;
     file.read(reinterpret_cast<char*>(audioData.data()), header.subchunk2Size);
@@ -87,14 +87,14 @@ int main(int argc, char* argv[]) {
       float abs = std::abs(sample);
       if (abs > max) max = abs;
     }
-    std::cout << "Max: " << max << ";" << std::endl;
+    // std::cout << "Max: " << max << ";" << std::endl;
     for (auto& sample : samples) {
       sample = sample/max;
     }
     for (auto sample : samples) {
       if (std::abs(sample) > max) max = std::abs(sample);
     }
-    std::cout << "Max: " << max << ";" << std::endl;
+    // std::cout << "Max: " << max << ";" << std::endl;
     std::vector<float> leftSamples, rightSamples;
     if (header.numChannels == 1) {
       leftSamples = rightSamples = samples;
@@ -107,9 +107,9 @@ int main(int argc, char* argv[]) {
     } else {
       std::cerr << "This doesn't support wavs with more than 2 channels" << std::endl;
     }
-    analyze(leftSamples.data(), leftSamples.size());
+    analyze(leftSamples.data(), leftSamples.size(), header.sampleRate);
     // std::cout << 
-    if (header.numChannels == 2) analyze(rightSamples.data(), rightSamples.size());
+    if (header.numChannels == 2) analyze(rightSamples.data(), rightSamples.size(), header.sampleRate);
   }
   return 0;
 }

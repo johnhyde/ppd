@@ -1,6 +1,8 @@
 # Build artifacts
 build/
 analyze_wav
+out.csv
+out_freq.dat
 
 # macOS
 .DS_Store
